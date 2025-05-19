@@ -24,7 +24,7 @@ Chức năng: Lưu thông tin đăng nhập, hỗ trợ đăng nhập **local (e
 
 Trường chính: `user_id` tham chiếu **User**, `type (local hoặc external)`, `provider (local, google,...)`, `password_hash (chỉ local)`, `provider_user_id (id bên provider cho external)`.
 
-Quan hệ: Thuộc về 1 user.
+Quan hệ: Thuộc về 1 user, một user có thể có nhiều thông tin đăng nhập (local + social).
 
 Tên trường | Loại dữ liệu | Ý nghĩa
 -- | -- | --
@@ -41,7 +41,7 @@ Chức năng: Lưu thông tin nhà cung cấp **external (Google, Facebook)** li
 
 Trường: `user_id`, `provider`, `provider_user_id`.
 
-Quan hệ: Thuộc về 1 user.
+Quan hệ: Thuộc về 1 user, mỗi external provider liên kết tới một người dùng.
 
 Tên trường | Loại dữ liệu | Ý nghĩa
 -- | -- | --
@@ -55,6 +55,8 @@ created_at | Timestamp | Thời điểm tạo
 Chức năng: Quản lý xác thực email, lưu token xác thực, trạng thái đã xác thực chưa.
 
 Trường: `user_id`, `token`, `is_confirmed`.
+
+Quan hệ: Thuộc về 1 user, một người dùng có thể có nhiều lượt xác nhận email.
 
 Tên trường | Loại dữ liệu | Ý nghĩa
 -- | -- | --
@@ -70,6 +72,8 @@ Chức năng: Lưu các token reset mật khẩu cho user, trạng thái đã d�
 
 Trường: `user_id`, `reset_token`, `is_used`, `expires_at`.
 
+Quan hệ: Thuộc về 1 user, một người dùng có thể có nhiều yêu cầu reset mật khẩu.
+
 Tên trường | Loại dữ liệu | Ý nghĩa
 -- | -- | --
 id | UUID / Integer (PK) | Mã định danh
@@ -79,3 +83,51 @@ is_used | Boolean | Token đã sử dụng hay chưa
 created_at | Timestamp | Thời điểm tạo token
 expires_at | Timestamp | Thời điểm token hết hạn
 used_at | Timestamp (nullable) | Thời điểm token được dùng
+
+## Quan hệ giữa các bảng
+
+Bảng A | Bảng B | Loại quan hệ | Mô tả quan hệ
+-- | -- | -- | --
+User | LoginCredential | 1-n | Một user có thể có nhiều thông tin đăng nhập (local + social)
+LoginCredential | ExternalAuthProvider | n-1 (nullable) | Một thông tin đăng nhập có thể liên kết với một provider ngoài
+ExternalAuthProvider | User | n-1 | Mỗi external provider liên kết tới một người dùng
+User | EmailConfirmation | 1-n | Một người dùng có thể có nhiều lượt xác nhận email
+User | PasswordReset | 1-n | Một người dùng có thể có nhiều yêu cầu reset mật khẩu
+
+![User and authenticate](https://github.com/user-attachments/assets/2974408e-7ffe-4c75-8542-9be5de76c5c0)
+
+# Nhóm 2: Bảo mật & MFA
+## 6. UserMFASetting
+Chức năng: Cấu hình xác thực đa yếu tố (MFA) cho user.
+
+Trường: `user_id`, `is_mfa_enabled`, `mfa_type`, `backup_codes`.
+
+Quan hệ: Thuộc về 1 user.
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã định danh
+user_id | UUID / Integer (FK) | Người dùng
+is_mfa_enabled | Boolean | MFA được bật hay chưa
+mfa_type | String | Loại MFA (app, SMS, email)
+backup_codes | String (JSON/text) | Mã dự phòng MFA
+created_at | Timestamp | Thời điểm tạo
+updated_at | Timestamp | Thời điểm cập nhật
+
+
+## 7. MFAVerificationLog
+Chức năng: Lưu nhật ký xác thực MFA của user.
+
+Trường: `user_id`, `method (SMS, app, email...)`, `success`, `ip_address`, `user_agent`.
+
+Quan hệ: Thuộc về 1 user.
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã định danh
+user_id | UUID / Integer (FK) | Người dùng
+method | String | Phương thức MFA
+success | Boolean | Xác thực thành công hay không
+ip_address | String | IP đăng nhập
+user_agent | String | Thông tin trình duyệt/thiet bị
+created_at | Timestamp | Thời điểm xác thực MFA
