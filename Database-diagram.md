@@ -102,7 +102,7 @@ Chức năng: Cấu hình xác thực đa yếu tố (MFA) cho user.
 
 Trường: `user_id`, `is_mfa_enabled`, `mfa_type`, `backup_codes`.
 
-Quan hệ: Thuộc về 1 user.
+Quan hệ: Thuộc về 1 user, một người dùng có thể có hoặc không cài đặt MFA.
 
 Tên trường | Loại dữ liệu | Ý nghĩa
 -- | -- | --
@@ -120,7 +120,7 @@ Chức năng: Lưu nhật ký xác thực MFA của user.
 
 Trường: `user_id`, `method (SMS, app, email...)`, `success`, `ip_address`, `user_agent`.
 
-Quan hệ: Thuộc về 1 user.
+Quan hệ: Thuộc về 1 user, một người dùng có nhiều bản ghi xác thực MFA.
 
 Tên trường | Loại dữ liệu | Ý nghĩa
 -- | -- | --
@@ -131,3 +131,62 @@ success | Boolean | Xác thực thành công hay không
 ip_address | String | IP đăng nhập
 user_agent | String | Thông tin trình duyệt/thiet bị
 created_at | Timestamp | Thời điểm xác thực MFA
+
+## Quan hệ giữa các bảng
+
+Bảng A | Bảng B | Loại quan hệ | Mô tả quan hệ
+-- | -- | -- | --
+User | UserMFASetting | 1-1 | Một người dùng có thể có hoặc không cài đặt MFA
+User | MFAVerificationLog | 1-n | Một người dùng có nhiều bản ghi xác thực MFA
+
+![Security and MFA](https://github.com/user-attachments/assets/0d83bd5c-fc37-4c6d-a1d9-3c2f404d788a)
+
+# Nhóm 3: Phân quyền hệ thống
+## 8. Role
+Chức năng: Định nghĩa vai trò (Admin, Author, Reader, Moderator,...).
+
+Trường: `name`, `description`.
+
+Quan hệ: 1 role có nhiều user; role liên kết nhiều permission qua RolePermission
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã định danh duy nhất của vai trò
+name | String | Tên vai trò (admin, author, reader...)
+description | String | Mô tả vai trò
+
+## 9. Permission
+Chức năng: Định nghĩa quyền cụ thể (quản lý truyện, sửa người dùng,...).
+
+Trường: `name`, `category`, `description`.
+
+Quan hệ: Nhiều permission có thể thuộc nhiều role qua RolePermission
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã định danh duy nhất của quyền
+name | String | Tên quyền (ví dụ: "manage_stories")
+category | String | Phân loại quyền (User Management...)
+description | String | Mô tả quyền
+
+## 10. RolePermission
+Chức năng: Bảng nối nhiều-nhiều giữa Role và Permission.
+
+Trường: `role_id`, `permission_id`.
+
+Quan hệ: Nối Role với Permission
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+role_id | UUID / Integer (PK, FK) | Mã vai trò
+permission_id | UUID / Integer (PK, FK) | Mã quyền
+
+## Quan hệ giữa các bảng
+
+Bảng A | Bảng B | Loại quan hệ | Mô tả quan hệ
+-- | -- | -- | --
+Role | Permission | n-n | Một vai trò có nhiều quyền, một quyền có thể thuộc nhiều vai trò (thông qua bảng RolePermission)
+RolePermission | Role | n-1 | Nhiều bản ghi quyền tương ứng một vai trò
+RolePermission | Permission | n-1 | Nhiều bản ghi tương ứng một quyền
+
+![Role and Permission](https://github.com/user-attachments/assets/900b18e3-1b43-412c-b543-8d171bb2359f)
