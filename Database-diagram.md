@@ -190,3 +190,175 @@ RolePermission | Role | n-1 | Nhiều bản ghi quyền tương ứng một vai 
 RolePermission | Permission | n-1 | Nhiều bản ghi tương ứng một quyền
 
 ![Role and Permission](https://github.com/user-attachments/assets/900b18e3-1b43-412c-b543-8d171bb2359f)
+
+# Nhóm 4: Ghi nhận hoạt động
+## 11. LoginHistory
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã định danh
+user_id | UUID / Integer (FK) | Người dùng
+login_time | Timestamp | Thời điểm đăng nhập
+ip_address | String | IP đăng nhập
+user_agent | String | Trình duyệt/thiet bị
+success | Boolean | Đăng nhập thành công hay không
+note | String (nullable) | Ghi chú thêm (nếu có)
+
+## 12. ActivityLog
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã định danh
+user_id | UUID / Integer (FK) | Người dùng
+action | String | Hành động thực hiện (thêm, sửa, xóa)
+entity_type | String | Loại đối tượng tác động (Story, Comment...)
+entity_id | UUID / Integer | ID đối tượng thay đổi
+old_value | Text (nullable) | Giá trị cũ
+new_value | Text (nullable) | Giá trị mới
+timestamp | Timestamp | Thời điểm hành động
+ip_address | String | IP thực hiện
+
+# Nhóm 5: Quản lý nhóm người dùng
+## 13. Group
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã định danh
+name | String | Tên nhóm (Admin, Author...)
+description | String (nullable) | Mô tả nhóm
+
+## 14. UserGroup
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+user_id | UUID / Integer (PK, FK) | Người dùng
+group_id | UUID / Integer (PK, FK) | Nhóm
+joined_at | Timestamp | Thời điểm người dùng gia nhập nhóm
+
+
+# Nhóm 6: Quản lý truyện, tác giả & nội dung
+## 15. Author
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+user_id | UUID / Integer (PK, FK) | Người dùng là tác giả
+pen_name | String | Bút danh tác giả
+biography | Text (nullable) | Tiểu sử tác giả
+avatar_url | String (nullable) | Ảnh đại diện tác giả
+
+## 16. Story
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã truyện
+title | String | Tên truyện
+slug | String | Chuỗi thân thiện URL
+description | Text (nullable) | Mô tả truyện
+cover_url | String (nullable) | Ảnh bìa truyện
+status | Enum | Trạng thái truyện (Đang ra, Hoàn thành, ...)
+author_id | UUID / Integer (FK) | Tác giả của truyện
+type | Enum ("novel", "comic") | Loại truyện
+view_count | Integer | Lượt xem truyện
+rating_avg | Float | Điểm đánh giá trung bình
+
+## 17. NovelChapter
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã chương
+story_id | UUID / Integer (FK) | Thuộc truyện
+chapter_number | Integer | Số chương
+title | String | Tên chương
+content | Text | Nội dung chương văn bản
+view_count | Integer | Lượt xem chương
+
+## 18. ComicChapter
+| Tên trường       | Loại dữ liệu       | Ý nghĩa                                  |
+|------------------|--------------------|-----------------------------------------|
+| id               | UUID / Integer (PK)| Mã chương                              |
+| story_id         | UUID / Integer (FK)| Thuộc truyện                           |
+| chapter_number   | Integer            | Số chương                             |
+| title            | String             | Tên chương                           |
+| view_count       | Integer            | Lượt xem chương                      |
+
+## 19. ComicPage
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã trang
+comic_chapter_id | UUID / Integer (FK) | Thuộc chương truyện tranh
+page_number | Integer | Số trang
+image_url | String | Đường dẫn ảnh trang
+
+## 20. Genre
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã thể loại
+name | String | Tên thể loại
+description | String (nullable) | Mô tả thể loại
+
+## 21. StoryGenre
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+story_id | UUID / Integer (PK, FK) | Truyện
+genre_id | UUID / Integer (PK, FK) | Thể loại
+
+## 22. Rating
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+user_id | UUID / Integer (PK, FK) | Người dùng
+story_id | UUID / Integer (PK, FK) | Truyện
+score | Integer (1-5) | Điểm đánh giá (1 sao đến 5 sao)
+comment | Text (nullable) | Bình luận kèm theo đánh giá
+
+## 23. Comment
+
+Tên trường | Loại dữ liệu | Ý nghĩa
+-- | -- | --
+id | UUID / Integer (PK) | Mã bình luận
+user_id | UUID / Integer (FK) | Người bình luận
+story_id | UUID / Integer (FK) | Truyện được bình luận
+novel_chapter_id | UUID / Integer (nullable, FK) | Chương tiểu thuyết (nullable nếu comic)
+comic_chapter_id | UUID / Integer (nullable, FK) | Chương truyện tranh (nullable nếu novel)
+novel_paragraph_index | Integer (nullable) | Đoạn trong chương (chỉ dành cho novel)
+content | Text | Nội dung bình luận
+parent_comment_id | UUID / Integer (nullable, FK) | Bình luận trả lời
+is_reported | Boolean | Đánh dấu bình luận bị báo cáo
+created_at | Timestamp | Thời điểm tạo bình luận
+
+# Tổng hợp quan hệ giữa các bảng
+
+Bảng A | Bảng B | Loại quan hệ | Mô tả quan hệ
+-- | -- | -- | --
+User | Role | n-1 | Mỗi người dùng chỉ có một vai trò, nhưng một vai trò có nhiều người dùng
+Role | Permission | n-n | Một vai trò có nhiều quyền, một quyền có thể thuộc nhiều vai trò (thông qua bảng RolePermission)
+RolePermission | Role | n-1 | Nhiều bản ghi quyền tương ứng một vai trò
+RolePermission | Permission | n-1 | Nhiều bản ghi tương ứng một quyền
+User | LoginCredential | 1-n | Một user có thể có nhiều thông tin đăng nhập (local + social)
+LoginCredential | ExternalAuthProvider | n-1 (nullable) | Một thông tin đăng nhập có thể liên kết với một provider ngoài
+ExternalAuthProvider | User | n-1 | Mỗi external provider liên kết tới một người dùng
+User | EmailConfirmation | 1-n | Một người dùng có thể có nhiều lượt xác nhận email
+User | PasswordReset | 1-n | Một người dùng có thể có nhiều yêu cầu reset mật khẩu
+User | UserMFASetting | 1-1 | Một người dùng có thể có hoặc không cài đặt MFA
+User | MFAVerificationLog | 1-n | Một người dùng có nhiều bản ghi xác thực MFA
+User | LoginHistory | 1-n | Một người dùng có thể đăng nhập nhiều lần
+User | ActivityLog | 1-n | Một người dùng có nhiều hành động ghi lại
+User | UserGroup | 1-n | Một người dùng có thể tham gia nhiều nhóm
+Group | UserGroup | 1-n | Một nhóm có nhiều thành viên
+User | Author | 1-1 | Một user có thể trở thành tác giả (mỗi tác giả là 1 user)
+Author | Story | 1-n | Một tác giả có thể viết nhiều truyện
+Story | NovelChapter | 1-n | Một truyện (novel) có nhiều chương
+Story | ComicChapter | 1-n | Một truyện (comic) có nhiều chương
+ComicChapter | ComicPage | 1-n | Một chương comic có nhiều trang
+Story | StoryGenre | 1-n | Một truyện có nhiều thể loại
+Genre | StoryGenre | 1-n | Một thể loại thuộc nhiều truyện
+User | Rating | 1-n | Một người dùng có thể đánh giá nhiều truyện
+Story | Rating | 1-n | Một truyện có thể có nhiều đánh giá
+User | Comment | 1-n | Một người dùng có thể bình luận nhiều lần
+Story | Comment | 1-n | Một truyện có thể có nhiều bình luận
+NovelChapter | Comment | 1-n | Một chương novel có thể có nhiều bình luận (bình luận từng đoạn)
+ComicChapter | Comment | 1-n | Một chương comic có thể có nhiều bình luận
+Comment | Comment | 1-n (self) | Một bình luận có thể có nhiều phản hồi (self-referencing)
+
